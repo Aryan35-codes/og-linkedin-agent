@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LinkedIn desk</title>
+<meta name="claude:search" content="A private approval desk for LinkedIn posts. A person reads each scheduled post, approves it or asks for a change with one tap, copies the text on posting day, and answers a few short questions by voice or typing. White page with a red accent and large dates. Also known as a content approval queue or sign-off board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--soft:light-dark(#5c5c5c,#b0b0b0);--line:light-dark(#d9d9d9,#383838);--fill:light-dark(#f4f4f4,#1c1c1c);--red:light-dark(#d4002a,#ff5470);--on:light-dark(#fff,#0e0e0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:auto;padding:0 16px 64px}
+header{border-top:8px solid var(--red);padding:20px 0 16px}
+h1{font-size:34px;line-height:1.05;font-weight:800;margin:0 0 6px}
+h2{font-size:24px;line-height:1.15;font-weight:800;margin:40px 0 4px}
+p{margin:0 0 10px}.soft{color:var(--soft)}.small{font-size:14px}
+button,textarea,input{font:inherit;color:inherit}
+button{min-height:46px;padding:0 18px;border:2px solid var(--ink);background:none;border-radius:4px;font-weight:600;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:var(--on)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.plain{border-color:transparent;text-decoration:underline;padding:0 6px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who{margin-top:14px}
+article{border-top:2px solid var(--ink);padding:18px 0 22px;margin-top:18px}
+.when{font-size:28px;font-weight:800;line-height:1.1}
+.tag{font-weight:600}.tag.wait{color:var(--red)}
+.post{white-space:pre-wrap;background:var(--fill);padding:16px;border-radius:4px;margin:12px 0;max-width:640px;overflow-wrap:anywhere}
+textarea,input{width:100%;max-width:640px;padding:12px;border:1px solid var(--soft);border-radius:4px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical;display:block}
+label{font-weight:600;display:block;margin:12px 0 6px}
+ul{margin:4px 0 10px;padding-left:20px}a{color:inherit}
+.box{margin-top:12px}[hidden]{display:none!important}
+.note{border:2px solid var(--red);padding:12px;border-radius:4px;margin-top:12px}
+</style></head><body><div class="wrap">
+<header><h1>LinkedIn desk</h1><p id="sum" role="status">Loading…</p>
+<div class="row who" role="group" aria-label="Who is using this page"><span>I am</span><span id="names" class="row"></span><button id="edit" class="plain" hidden>Change names</button></div>
+<form id="setup" class="box" hidden><label for="s-owner">Whose LinkedIn page is this?</label><input id="s-owner" autocomplete="off" maxlength="40"><label for="s-team">Who else reads and approves posts? Separate names with commas.</label><input id="s-team" autocomplete="off" maxlength="200"><div class="row box"><button class="go" id="s-save">Save names</button></div></form>
+<p id="err" class="note" role="alert" hidden></p></header>
+<section><h2>Questions</h2><p class="soft">Answer one, some or all. Long answers are good. On a phone, tap the answer box, then the mic on your keyboard, and talk.</p><div id="qs"></div></section>
+<section><h2>Posts</h2><p class="soft">Approving means the text is fine and the points listed under it are true.</p><div id="ps"></div></section>
+</div>
+<script>
+{
+const $=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p))a in e?e[a]=v:e.setAttribute(a,v);e.append(...k);return e};
+const by=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)||''}catch{return''}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+let who=store.get('who'),db=null,dict=null,live=null;
+let posts=null,reviews={},questions=null,answers={};
+const cards={};
+const fail=m=>{by('err').textContent=m;by('err').hidden=!m};
+const setWho=w=>{who=w;store.set('who',w);document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));fail('')};
+let owner='',people=[];
+const names=s=>{owner=(s&&s.owner||'').trim();people=[...new Set([owner,...(s&&Array.isArray(s.people)?s.people:[])].map(x=>String(x).trim()).filter(Boolean))];
+ if(who&&!people.includes(who))who='';if(!who&&people.length===1)who=people[0];
+ by('names').replaceChildren(...people.map(n=>{const b=$('button',{type:'button',textContent:n,onclick:()=>setWho(n)});b.dataset.w=n;b.setAttribute('aria-pressed',n===who);return b}));
+ document.querySelector('.who').hidden=!people.length;by('edit').hidden=!people.length;if(!people.length)by('setup').hidden=false};
+document.querySelector('.who').hidden=true;
+by('edit').onclick=()=>{by('setup').hidden=!by('setup').hidden;by('s-owner').value=owner;by('s-team').value=people.filter(p=>p!==owner).join(', ')};
+by('setup').onsubmit=async e=>{e.preventDefault();const o=by('s-owner').value.trim();if(!o){by('s-owner').focus();return}
+ if(!db){fail('Not connected yet. Wait a moment and try again.');return}
+ const b=by('s-save');b.disabled=true;try{await db.doc('settings/desk').set({owner:o,people:[...new Set([o,...by('s-team').value.split(',').map(x=>x.trim()).filter(Boolean)])]});fail('');by('setup').hidden=true}catch{fail('The names did not save. Please try again.')}finally{b.disabled=false}};
+const need=()=>{if(!who){fail(people.length?'First tap your name at the top.':'First add your names at the top.');document.querySelector('header').scrollIntoView({block:'start'});return false}if(!db){fail('Not connected yet. Wait a moment and try again.');return false}return true};
+const save=async(path,data,btn)=>{if(!need())return false;btn.disabled=true;try{await db.doc(path).set(data);fail('');return true}catch(e){fail('That did not save. Your text is still here, so please try again.');return false}finally{btn.disabled=false}};
+const stamp=()=>new Date().toISOString();
+const nice=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})};
+const draft=(el,k)=>{el.value=store.get(k);el.addEventListener('input',()=>store.set(k,el.value))};
+const mic=(ta)=>{const b=$('button',{type:'button',textContent:'Speak'});b.className='mic';b.hidden=!dict;
+ b.onclick=()=>{if(live){const same=live.b===b;dict.stop().catch(()=>{});if(same)return}
+  const base=ta.value?ta.value.trim()+' ':'';live={b,ta,done:base};
+  dict.start().then(()=>{b.textContent='Stop';b.setAttribute('aria-pressed','true')}).catch(e=>{live=null;if(e&&e.code==='not_granted')document.querySelectorAll('.mic').forEach(x=>x.hidden=true);fail('The page mic is not available here. Tap the answer box and use the mic on your keyboard.')})};
+ return b};
+const put=(ta,v)=>{ta.value=v;ta.dispatchEvent(new Event('input'))};
+const state=p=>{const r=reviews[p.id];if(r&&r.postedAt&&r.version===p.version)return'posted';if(p.status==='posted')return'posted';if(!r||r.version!==p.version)return'wait';return r.decision==='approved'?'ok':'change'};
+const words={wait:'Waiting for approval',ok:'Approved, ready to post',change:'Change requested',posted:'Posted'};
+
+function postCard(p){
+ const c={v:p.version};
+ c.tag=$('span');c.meta=$('p',{className:'small soft'});
+ const text=$('div',{className:'post',textContent:p.text||''});
+ const list=$('ul',{},...(p.claims||[]).map(x=>$('li',{textContent:x})));
+ const src=$('p',{className:'small'});(p.sources||[]).filter(s=>/^https:\/\//.test(s.url)).forEach((s,i)=>{src.append(i?' · ':'Sources: ',$('a',{href:s.url,target:'_blank',rel:'noopener',textContent:s.name}))});
+ const ok=$('button',{className:'go',textContent:'Approve'}),ch=$('button',{textContent:'Ask for a change'}),cp=$('button',{className:'go',textContent:'Copy post'}),done=$('button',{textContent:'I posted it'});
+ const ta=$('textarea',{id:'c-'+p.id});draft(ta,'c-'+p.id);
+ const send=$('button',{className:'go',textContent:'Send change'});
+ const box=$('div',{className:'box',hidden:true},$('label',{htmlFor:ta.id,textContent:'What should change?'}),ta,$('div',{className:'row box'},send,mic(ta)));
+ const ln=$('input',{id:'l-'+p.id,type:'url',placeholder:'https://www.linkedin.com/…'}),lsend=$('button',{className:'go',textContent:'Mark as posted'});
+ const lbox=$('div',{className:'box',hidden:true},$('label',{htmlFor:ln.id,textContent:'Link to the live post (optional)'}),ln,$('div',{className:'row box'},lsend));
+ const base=()=>({postId:p.id,version:p.version,text:p.text,by:who,at:stamp()});
+ ok.onclick=()=>{if(p.ownerOnly&&who&&who!==owner){fail('This one is about '+owner+' personally, so '+owner+' has to approve it.');return}save('reviews/'+p.id,{...base(),decision:'approved'},ok)};
+ ch.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)ta.focus()};
+ send.onclick=async()=>{if(!ta.value.trim()){ta.focus();return}if(await save('reviews/'+p.id,{...base(),decision:'change',note:ta.value.trim()},send)){put(ta,'');box.hidden=true}};
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText(p.text);cp.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(text);getSelection().removeAllRanges();getSelection().addRange(r);cp.textContent='Selected, now copy'}setTimeout(()=>cp.textContent='Copy post',2500)};
+ done.onclick=()=>{lbox.hidden=!lbox.hidden};
+ lsend.onclick=async()=>{const r=reviews[p.id];if(!r)return;if(await save('reviews/'+p.id,{...r,postedAt:stamp(),postedBy:who,link:ln.value.trim()},lsend))lbox.hidden=true};
+ c.el=$('article',{},$('div',{className:'when',textContent:p.when||'Backup'}),$('p',{},c.tag),text,$('p',{className:'tag',textContent:'Points to check'}),list,src,$('p',{className:'small soft',textContent:'For: '+(p.buyer||'')+' · '+(p.format||'')}),c.meta,$('div',{className:'row'},ok,ch,cp,done),box,lbox);
+ c.paint=()=>{const s=state(p),r=reviews[p.id];c.tag.textContent=words[s];c.tag.className='tag '+(s==='wait'?'wait':'');
+  ok.hidden=s!=='wait'&&s!=='change';ch.hidden=s==='posted';cp.hidden=s!=='ok';done.hidden=s!=='ok';
+  c.meta.textContent=s==='ok'?'Approved by '+r.by+', '+nice(r.at):s==='change'?r.by+' asked: '+r.note:s==='posted'&&r&&r.postedAt?'Marked by '+r.postedBy+', '+nice(r.postedAt):''};
+ return c}
+function qCard(q){
+ const c={v:q.text};const ta=$('textarea',{id:'a-'+q.id});draft(ta,'a-'+q.id);
+ const b=$('button',{className:'go',textContent:'Send answer'});c.meta=$('p',{className:'small soft'});
+ b.onclick=async()=>{if(!ta.value.trim()){ta.focus();return}if(live&&live.ta===ta)await dict.stop().catch(()=>{});
+  const id=q.id+'-'+Date.now();if(await save('answers/'+id,{questionId:q.id,question:q.text,text:ta.value.trim(),by:who,at:stamp()},b))put(ta,'')};
+ c.el=$('article',{},$('label',{htmlFor:ta.id,textContent:q.text}),q.hint?$('p',{className:'small soft',textContent:q.hint}):'',ta,$('div',{className:'row box'},b,mic(ta)),c.meta);
+ c.paint=()=>{const n=Object.values(answers).filter(a=>a.questionId===q.id).sort((a,b)=>a.at<b.at?1:-1);c.meta.textContent=n.length?'Answer sent by '+n[0].by+', '+nice(n[0].at)+'. You can add more.':''};
+ return c}
+function sync(host,items,make,empty){
+ const keep=new Set(items.map(i=>host.id+i.id));
+ for(const k in cards)if(k.startsWith(host.id)&&!keep.has(k)){cards[k].el.remove();delete cards[k]}
+ host.querySelector('.none')?.remove();
+ if(!items.length)host.append($('p',{className:'none',textContent:empty}));
+ let prev=null;
+ for(const i of items){const k=host.id+i.id,sig=JSON.stringify(i);let c=cards[k];
+  if(!c||c.sig!==sig){const n=make(i);n.sig=sig;if(c)c.el.replaceWith(n.el);cards[k]=c=n}
+  if(!c.el.isConnected)prev?prev.after(c.el):host.prepend(c.el);prev=c.el;c.paint()}}
+function paint(){
+ if(posts)sync(by('ps'),posts,postCard,'No posts waiting.');
+ if(questions)sync(by('qs'),questions,qCard,'No questions right now.');
+ if(posts&&questions){const w=posts.filter(p=>state(p)==='wait').length,q=questions.filter(q=>!Object.values(answers).some(a=>a.questionId===q.id)).length;
+  by('sum').textContent=w||q?`${w} ${w===1?'post':'posts'} to approve, ${q} ${q===1?'question':'questions'} to answer`:'All clear. Nothing is waiting for you.'}}
+async function start(){
+ db=await claude.use('db');
+ if(!db){by('sum').textContent='';fail('This page could not open its saved data. Sign in to the Claude account that owns it and open it again.');return}
+ const t=setTimeout(()=>fail('This is taking longer than usual. Check your internet connection.'),10000);
+ const bad=()=>{clearTimeout(t);fail('Saved data stopped loading. Close the page and open it again.')};
+ const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+ const sub=(n,f)=>db.collection(n).onSnapshot(s=>{f(rows(s));if(!s.metadata.fromCache){clearTimeout(t);if(by('err').textContent.startsWith('This is taking'))fail('')}paint()},bad);
+ sub('settings',r=>names(r.find(x=>x.id==='desk')));
+ sub('posts',r=>posts=r.sort((a,b)=>(a.order||0)-(b.order||0)));
+ sub('questions',r=>questions=r.filter(q=>q.open!==false).sort((a,b)=>(a.order||0)-(b.order||0)));
+ sub('reviews',r=>reviews=Object.fromEntries(r.map(x=>[x.id,x])));
+ sub('answers',r=>answers=Object.fromEntries(r.map(x=>[x.id,x])));
+ dict=await claude.use('dictation');
+ if(dict){document.querySelectorAll('.mic').forEach(b=>b.hidden=false);
+  dict.onPartial(({text})=>{if(live)put(live.ta,live.done+text)});
+  dict.onFinal(({text})=>{if(live){live.done+=text.trim()+' ';put(live.ta,live.done)}});
+  dict.onState(({state})=>{if(state==='idle'&&live){live.b.textContent='Speak';live.b.removeAttribute('aria-pressed');live=null}})}
+}
+window.claude?start().catch(()=>fail('This page could not start. Close it and open it again.')):fail('Open this page inside Claude.');
+}
+</script></body></html>

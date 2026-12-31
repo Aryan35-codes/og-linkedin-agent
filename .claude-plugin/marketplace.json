@@ -1,0 +1,8 @@
+{
+  "name": "og-linkedin",
+  "owner": { "name": "og-linkedin-agent" },
+  "description": "A LinkedIn account manager for Claude.",
+  "plugins": [
+    { "name": "og-linkedin-agent", "source": "./", "description": "Plan, write, design, approve and learn from LinkedIn posts in one person's voice." }
+  ]
+}

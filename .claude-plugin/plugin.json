@@ -1,0 +1,6 @@
+{
+  "name": "og-linkedin-agent",
+  "description": "LinkedIn strategist, ghostwriter, designer and account manager for one person's page, with an approval desk.",
+  "version": "1.0.0",
+  "skills": "./.claude/skills/"
+}

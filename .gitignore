@@ -1,0 +1,11 @@
+# The owner's details never go to GitHub
+/profile/
+
+# Posts, plans, photos and rendered designs never go to GitHub
+/work/
+
+node_modules/
+__pycache__/
+*.pyc
+.env
+.DS_Store

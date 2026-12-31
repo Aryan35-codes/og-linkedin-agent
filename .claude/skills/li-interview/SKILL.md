@@ -1,0 +1,26 @@
+---
+name: li-interview
+description: Interview the owner of the page for real stories, opinions and facts, and save the answers to memory. Use when a draft lacks facts, before planning, or whenever an answer, voice note or transcript arrives.
+---
+
+**First:** follow `${CLAUDE_SKILL_DIR}/../../../CLAUDE.md` if it isn't loaded. `brain/`, `tools/` and `templates/` are beside it.
+
+## Asking
+1. Read `profile/memory.md`. Never ask something it already answers.
+2. Send at most 5 questions, enough for a 10-minute voice note. Start with those marked "Needed first".
+3. Ask for moments, not self-descriptions: "Which job went wrong last year? What did you do in the next five minutes?"
+
+## Saving (same turn the answer arrives, without being asked)
+1. **`profile/memory.md` first.** Under the question: their words, unpolished, then who answered, the date and the status. A story that fits no question goes under "Other stories".
+2. **`profile/facts.csv`:** one row for each usable fact, with the question number as source. `public_ok=no` for client names, prices and anything they hesitated over.
+3. **`profile/voice.md`:** lines that show how they talk, exactly as said.
+4. If an answer contradicts something saved, correct every place it appears and tell the user what changed. Move the old answer to "Changed answers".
+5. Close answered lines in `profile/open-questions.md`.
+6. Reply with: what was saved, what's still unclear, and the 3 best post ideas in it, each with a hook in their words.
+7. Back up the profile with `li-setup`.
+
+## Status
+- **Confirmed:** the owner said or wrote it.
+- **Unconfirmed:** someone answered for them. It can be drafted with, never published.
+
+Confidential details (turnover, pricing, client contacts) are not saved. Note only that they answered and that it's off-limits.

@@ -1,0 +1,12 @@
+{
+  "_note": "Placeholder until the brand colours, fonts and logo arrive. Logo path is relative to profile/.",
+  "background": "#14171C",
+  "panel": "#F4F1EA",
+  "textOnDark": "#F4F1EA",
+  "textOnLight": "#14171C",
+  "accent": "#E8A33D",
+  "fontFamily": "Inter, Arial, sans-serif",
+  "name": "",
+  "footer": "",
+  "logo": ""
+}

@@ -31,7 +31,7 @@ Set up the LinkedIn agent for a person, load their saved details, back them up, 
 
 ### Create a new profile
 1. Copy `templates/profile/` to `profile/`.
-2. Ask only for what you need to start, in one message:
+2. Ask only for what you need to start, in one message. Skip anything they've already told you:
    - Whose page is it, their role and company, and who else approves posts?
    - What does the company sell, to whom, and where?
    - What should LinkedIn bring: enquiries, hiring, reputation?
@@ -54,7 +54,7 @@ Needs the Claude artifact tools. Without them, approvals happen in the chat and 
 People who use separate Claude accounts need the page shared with them and wider data rules. Before widening, tell the user what others will be able to read, and keep the `profile` collection owner-only.
 
 ### Back up the profile
-Do this after every change to `profile/`.
+Do this after every change to `profile/`. With no desk, tell the user the profile lives only in this folder and send them the changed files to keep.
 1. `python3 tools/profile_sync.py pack <folder>` writes one JSON file for each profile file.
 2. Read the versions in the desk's `profile` collection, then write only the changed files with `db_write_files` to `profile/<name>`.
 3. Images in `profile/brand/` aren't backed up. Ask the user to keep the originals.
@@ -79,11 +79,12 @@ The questions in a new `profile/memory.md` are neutral starters. Never send them
 2. Rewrite each unanswered question using this company's own work, buyers and words. Keep its number and what it's trying to find out. Save the new wording in `profile/memory.md`.
    - Starter: "What's the first thing you check on a new job?"
    - Event photographer: "What's the first thing you check when you walk into a venue to shoot?"
-   - Dental clinic: "What's the first thing you look at when a new patient sits down?"
+   - Dental clinic: "When a new patient comes in, what gets checked first, and why?"
    - Accounting firm: "What's the first thing you check in a new client's books?"
 3. Skip questions that `rules.md` puts off-limits, such as personal ones on a business-only page.
 4. Don't put a guess about the company inside a question. If you aren't sure they do something, ask.
-5. After the first round, base new questions on earlier answers, upcoming posts and missing facts.
+5. Pick the first 4 so that at least one serves the owner's main goal in `goals.md`, such as the buyers they want more of.
+6. After the first round, base new questions on earlier answers, upcoming posts and missing facts.
 
 **Check before sending:** if the question could go to any company unchanged, rewrite it.
 
@@ -98,7 +99,7 @@ The questions in a new `profile/memory.md` are neutral starters. Never send them
 
 ### Status
 - **Confirmed:** the owner said or wrote it.
-- **Unconfirmed:** someone answered for them. It can be drafted with, never published.
+- **Unconfirmed:** someone answered for them. It can be drafted with, but not published until the owner confirms it, or an approver named in `rules.md` approves that exact claim on the desk. Record who did.
 
 Confidential details (turnover, pricing, client contacts) are not saved. Note only that they answered and that it's off-limits.
 
@@ -111,7 +112,7 @@ Plan LinkedIn posts for the coming week or fortnight. Use when asked for a conte
 1. Read pillars, audience, goals, playbook, lessons, `work/calendar.csv`, and the tracker named in `profile/settings.json`, if there is one. If it can't be read, say so and plan without it.
 2. Count the last 10 posts by pillar and buyer. Fill what's short.
 3. For research slots, search for a current fact. Keep the source link and date. Drop it if you can't find a primary source.
-4. Propose 3 posts a week unless the owner set another pace: date, time, pillar, buyer, format, hook, facts used, what's missing. Mark 1 in 5 as a test and say what it tests.
+4. Propose `posts_per_week` from `profile/settings.json` (3 if blank): date, time, pillar, buyer, format, hook, facts used, what's missing. Mark 1 in 5 as a test and say what it tests.
 5. Show the plan and list what the owner must supply. After a yes, save `work/calendar.csv` and offer to add the rows to the tracker. Send drafts for approval with `li-desk`.
 
 Missed dates are moved, never back-dated. A week with no real material gets fewer posts, not filler.
@@ -196,7 +197,7 @@ Judge the work as a busy buyer would, then as the owner would. Be blunt and spec
 | **Buyer:** who is it for? | The answer is "everyone" |
 | **Voice:** would the owner say this to a client? | It doesn't match `profile/memory.md` and the samples in `profile/voice.md` |
 | **Truth:** is every claim in `profile/facts.csv`? | Any claim has no ID, or the wording goes further than the fact |
-| **House rules:** does it follow `profile/rules.md`? | It breaks one |
+| **House rules:** does it follow `profile/rules.md`? | It breaks one, for example a price when prices are off-limits |
 | **Selling:** does it show skill without asking for work? | It reads like an ad |
 
 ### 3. Look at the design
@@ -247,7 +248,7 @@ Write up to 4 `questions/<id>` at a time, already fitted to this business with `
 4. **Approved:** the approval counts only if its version and text match the post now on the desk. The listed claims are then confirmed for this post by the person named. Put their name and the date in `profile/facts.csv`, and never confirm more than the claim says.
 5. **Posted:** save the link to the tracker, if there is one. After 7 days, ask for its numbers.
 6. **Notify** only when a person must act today. One notification, most urgent first.
-7. On Fridays, fill the next week that has fewer than 3 posts. If it already has 3, don't add more.
+7. On Fridays, fill the next week up to `posts_per_week` in `profile/settings.json` (3 if blank). If it's already full, don't add more.
 8. If a dated post isn't approved an hour before its time, offer the approved backup. If there isn't one, move the post to the next slot and say so.
 
 When people share one Claude login, the name on an approval is the one they tapped. Treat it as their word, not proof.
@@ -324,8 +325,8 @@ High reactions from people who can't buy and none from buyers is a miss. Say so.
 Save a correction, preference, fact or result to the agent's memory. Use when the user corrects a draft, says remember this, or a lesson is confirmed.
 
 1. Work out the rule behind the correction, not only the one edit.
-2. Save it once, in the right place: wording to `voice.md`, facts to `facts.csv`, buyers to `audience.md`, visuals to `design.md`, patterns to `playbook.md`. Otherwise add a dated line to `lessons.md` with who said it.
+2. Save it once, in the right place: in `profile/`: wording to `voice.md`, facts to `facts.csv`, buyers to `audience.md`, visuals to `design.md`, results from this page to `lessons.md`. Otherwise add a dated line to `lessons.md` with who said it.
 3. If it contradicts an existing rule, replace the old one and say so.
 4. Tell the user in one line what was saved and where.
-5. If a skill file changed, run `python3 tools/build.py`.
+5. If a skill file changed in the repo, run `python3 tools/build.py`.
 6. Back up the profile with `li-setup`. Commit only general improvements to the agent, never anything about the owner.

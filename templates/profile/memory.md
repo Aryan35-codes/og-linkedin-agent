@@ -5,7 +5,7 @@ Interview answers, in their words. Read before every job and added to whenever a
 _The questions below are neutral starters. Rewrite them for this business before asking (see `li-interview`)._
 
 ## Needed first
-Q5, Q8, Q9, Q18, Q20.
+Q5, Q8, Q9, Q18. Then Q20.
 
 ## The business and clients
 

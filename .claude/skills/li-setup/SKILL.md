@@ -14,7 +14,7 @@ description: Set up the LinkedIn agent for a person, load their saved details, b
 
 ## Create a new profile
 1. Copy `templates/profile/` to `profile/`.
-2. Ask only for what you need to start, in one message:
+2. Ask only for what you need to start, in one message. Skip anything they've already told you:
    - Whose page is it, their role and company, and who else approves posts?
    - What does the company sell, to whom, and where?
    - What should LinkedIn bring: enquiries, hiring, reputation?
@@ -37,7 +37,7 @@ Needs the Claude artifact tools. Without them, approvals happen in the chat and 
 People who use separate Claude accounts need the page shared with them and wider data rules. Before widening, tell the user what others will be able to read, and keep the `profile` collection owner-only.
 
 ## Back up the profile
-Do this after every change to `profile/`.
+Do this after every change to `profile/`. With no desk, tell the user the profile lives only in this folder and send them the changed files to keep.
 1. `python3 tools/profile_sync.py pack <folder>` writes one JSON file for each profile file.
 2. Read the versions in the desk's `profile` collection, then write only the changed files with `db_write_files` to `profile/<name>`.
 3. Images in `profile/brand/` aren't backed up. Ask the user to keep the originals.

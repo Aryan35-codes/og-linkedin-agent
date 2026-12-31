@@ -35,7 +35,7 @@ Write up to 4 `questions/<id>` at a time, already fitted to this business with `
 4. **Approved:** the approval counts only if its version and text match the post now on the desk. The listed claims are then confirmed for this post by the person named. Put their name and the date in `profile/facts.csv`, and never confirm more than the claim says.
 5. **Posted:** save the link to the tracker, if there is one. After 7 days, ask for its numbers.
 6. **Notify** only when a person must act today. One notification, most urgent first.
-7. On Fridays, fill the next week that has fewer than 3 posts. If it already has 3, don't add more.
+7. On Fridays, fill the next week up to `posts_per_week` in `profile/settings.json` (3 if blank). If it's already full, don't add more.
 8. If a dated post isn't approved an hour before its time, offer the approved backup. If there isn't one, move the post to the next slot and say so.
 
 When people share one Claude login, the name on an approval is the one they tapped. Treat it as their word, not proof.

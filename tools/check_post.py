@@ -62,6 +62,8 @@ def check(meta, post, facts, final=False):
     if re.search(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)", post):
         errors.append("Phone number in the post")
 
+    if re.search(r"(₹|\$|€|£|\brs\.?|\binr|\busd)\s?\d", low):
+        warnings.append("Money figure in the post; check profile/rules.md allows it")
     if len(hook) > 140:
         warnings.append(f"First line is {len(hook)} characters; aim for under 140")
     if words < 80 or words > 280:

@@ -1,6 +1,6 @@
 # House rules for this page
 
-These add to the general rules in `CLAUDE.md`.
+These add to the agent's general rules.
 
 1. **Content direction:** _business only, or are personal stories welcome?_
 2. **Off-limits:** _topics, clients, numbers._

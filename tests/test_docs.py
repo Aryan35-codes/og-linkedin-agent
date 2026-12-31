@@ -56,6 +56,13 @@ class Docs(unittest.TestCase):
             self.assertIn(f"templates/profile/{n}", files)
             self.assertIn(f"templates/profile/{n}".encode(), bundle())
 
+    def test_zip_has_no_dead_references(self):
+        import io, zipfile
+        z = zipfile.ZipFile(io.BytesIO(bundle()))
+        text = z.read("og-linkedin-agent/SKILL.md").decode()
+        self.assertNotIn("SKILLS.md", text)
+        self.assertIn("og-linkedin-agent/LICENSE", z.namelist())
+
     def test_zip_is_current(self):
         self.assertEqual((ROOT / "dist/og-linkedin-agent.zip").read_bytes(), bundle(), "run tools/build.py")
 

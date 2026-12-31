@@ -35,6 +35,7 @@ def bundle(root=ROOT):
     """One skill for the Claude app: CLAUDE.md becomes SKILL.md and each job becomes a file in skills/."""
     top = "og-linkedin-agent/"
     rules = (root / "CLAUDE.md").read_text(encoding="utf-8")
+    rules = re.sub(r"(?m)^- Readable copy of every skill:.*\n?", "", rules)
     files = {"SKILL.md": f"---\nname: og-linkedin-agent\ndescription: {DESC}\n---\n\n{rules}\n"
              "Each skill named above is a file: read `skills/<name>.md` before doing that job.\n"}
     for p in (root / ".claude/skills").glob("*/SKILL.md"):
@@ -43,8 +44,10 @@ def bundle(root=ROOT):
     listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "brain", "templates", "tools"],
                             cwd=root, capture_output=True, text=True, check=True).stdout.splitlines()
     for f in listed:
-        if (root / f).exists():
+        if (root / f).exists() and f != "tools/build.py":
             files[f] = (root / f).read_text(encoding="utf-8")
+    if (root / "LICENSE").exists():
+        files["LICENSE"] = (root / "LICENSE").read_text(encoding="utf-8")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
         for name in sorted(files):

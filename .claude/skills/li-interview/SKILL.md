@@ -16,11 +16,12 @@ The questions in a new `profile/memory.md` are neutral starters. Never send them
 2. Rewrite each unanswered question using this company's own work, buyers and words. Keep its number and what it's trying to find out. Save the new wording in `profile/memory.md`.
    - Starter: "What's the first thing you check on a new job?"
    - Event photographer: "What's the first thing you check when you walk into a venue to shoot?"
-   - Dental clinic: "What's the first thing you look at when a new patient sits down?"
+   - Dental clinic: "When a new patient comes in, what gets checked first, and why?"
    - Accounting firm: "What's the first thing you check in a new client's books?"
 3. Skip questions that `rules.md` puts off-limits, such as personal ones on a business-only page.
 4. Don't put a guess about the company inside a question. If you aren't sure they do something, ask.
-5. After the first round, base new questions on earlier answers, upcoming posts and missing facts.
+5. Pick the first 4 so that at least one serves the owner's main goal in `goals.md`, such as the buyers they want more of.
+6. After the first round, base new questions on earlier answers, upcoming posts and missing facts.
 
 **Check before sending:** if the question could go to any company unchanged, rewrite it.
 
@@ -35,6 +36,6 @@ The questions in a new `profile/memory.md` are neutral starters. Never send them
 
 ## Status
 - **Confirmed:** the owner said or wrote it.
-- **Unconfirmed:** someone answered for them. It can be drafted with, never published.
+- **Unconfirmed:** someone answered for them. It can be drafted with, but not published until the owner confirms it, or an approver named in `rules.md` approves that exact claim on the desk. Record who did.
 
 Confidential details (turnover, pricing, client contacts) are not saved. Note only that they answered and that it's off-limits.

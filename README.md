@@ -55,6 +55,9 @@ Invent facts, post without a yes, or automate likes, comments and connection req
 ## Running several people
 Give each person their own folder and desk. One profile never mixes with another.
 
+## Licence
+GPL-3.0. See [`LICENSE`](LICENSE).
+
 ## For people changing the agent
 | Path | Holds |
 |---|---|

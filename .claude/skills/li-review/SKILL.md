@@ -18,7 +18,7 @@ Judge the work as a busy buyer would, then as the owner would. Be blunt and spec
 | **Buyer:** who is it for? | The answer is "everyone" |
 | **Voice:** would the owner say this to a client? | It doesn't match `profile/memory.md` and the samples in `profile/voice.md` |
 | **Truth:** is every claim in `profile/facts.csv`? | Any claim has no ID, or the wording goes further than the fact |
-| **House rules:** does it follow `profile/rules.md`? | It breaks one |
+| **House rules:** does it follow `profile/rules.md`? | It breaks one, for example a price when prices are off-limits |
 | **Selling:** does it show skill without asking for work? | It reads like an ad |
 
 ## 3. Look at the design

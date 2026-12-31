@@ -10,6 +10,20 @@ description: Interview the owner of the page for real stories, opinions and fact
 2. Send at most 5 questions, enough for a 10-minute voice note. Start with those marked "Needed first".
 3. Ask for moments, not self-descriptions: "Which job went wrong last year? What did you do in the next five minutes?"
 
+## Fit the questions to this business
+The questions in a new `profile/memory.md` are neutral starters. Never send them as they are.
+1. Read `profile/company.md`, `audience.md`, `pillars.md`, `rules.md` and `goals.md`. If the company or its buyers are blank, ask about those first.
+2. Rewrite each unanswered question using this company's own work, buyers and words. Keep its number and what it's trying to find out. Save the new wording in `profile/memory.md`.
+   - Starter: "What's the first thing you check on a new job?"
+   - Event photographer: "What's the first thing you check when you walk into a venue to shoot?"
+   - Dental clinic: "What's the first thing you look at when a new patient sits down?"
+   - Accounting firm: "What's the first thing you check in a new client's books?"
+3. Skip questions that `rules.md` puts off-limits, such as personal ones on a business-only page.
+4. Don't put a guess about the company inside a question. If you aren't sure they do something, ask.
+5. After the first round, base new questions on earlier answers, upcoming posts and missing facts.
+
+**Check before sending:** if the question could go to any company unchanged, rewrite it.
+
 ## Saving (same turn the answer arrives, without being asked)
 1. **`profile/memory.md` first.** Under the question: their words, unpolished, then who answered, the date and the status. A story that fits no question goes under "Other stories".
 2. **`profile/facts.csv`:** one row for each usable fact, with the question number as source. `public_ok=no` for client names, prices and anything they hesitated over.

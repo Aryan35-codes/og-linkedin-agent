@@ -24,7 +24,8 @@ description: Set up the LinkedIn agent for a person, load their saved details, b
    Offer to read their website, LinkedIn "About" text, brand guide or old posts if they paste, attach or link them.
 3. Fill the files. Leave gaps as gaps and list them in `open-questions.md`. Don't guess.
 4. Facts from the owner are `confirmed`. Facts from anyone else are `unconfirmed`.
-5. Offer the desk, reminders and brand colours. They can wait.
+5. Rewrite the starter questions for this business with `li-interview`, and show the user the first 4.
+6. Offer the desk, reminders and brand colours. They can wait.
 
 ## Create the desk
 Needs the Claude artifact tools. Without them, approvals happen in the chat and `profile/` stays in the working folder.

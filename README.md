@@ -32,6 +32,8 @@ Say **"Set up my LinkedIn agent"**. It asks for:
 | Time zone and posts per week | IST, 3 |
 | Optional | Logo, colours, real photos, old post numbers |
 
+It then rewrites its interview questions for that business, so a dental clinic and an accounting firm get different ones.
+
 You can paste a website or LinkedIn "About" text and let it fill in what it can. Missing answers stay marked as missing. It won't make them up.
 
 ## The desk

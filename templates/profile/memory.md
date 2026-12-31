@@ -2,6 +2,8 @@
 
 Interview answers, in their words. Read before every job and added to whenever an answer arrives. Under each: the answer, who gave it, the date, and confirmed or unconfirmed.
 
+_The questions below are neutral starters. Rewrite them for this business before asking (see `li-interview`)._
+
 ## Needed first
 Q5, Q8, Q9, Q18, Q20.
 
